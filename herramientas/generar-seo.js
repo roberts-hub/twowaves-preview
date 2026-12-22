@@ -84,7 +84,7 @@ function paginaProyecto(p) {
   <link rel="preconnect" href="https://player.vimeo.com">
   <link rel="preconnect" href="https://i.vimeocdn.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilo.css?v=93">
+  <link rel="stylesheet" href="/css/estilo.css?v=94">
   <script type="application/ld+json">${jsonVideo}</script>
   <script type="application/ld+json">${jsonMigas}</script>
 </head>
@@ -125,7 +125,7 @@ function paginaProyecto(p) {
         </div>
 
         <div class="pagina-proyecto_player" style="aspect-ratio: ${ar};" data-player>
-          <img src="${esc(p.miniatura)}" alt="${titulo} — ${esc(p.cliente)}" fetchpriority="high" decoding="async"${p.posicion ? ` style="object-position: ${esc(p.posicion)};"` : ""}>
+          <img src="${esc(p.miniaturaPagina || p.miniatura)}" alt="${titulo} — ${esc(p.cliente)}" fetchpriority="high" decoding="async"${p.posicion ? ` style="object-position: ${esc(p.posicion)};"` : ""}>
           <button class="pagina-proyecto_play" type="button" aria-label="Play ${titulo}">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
             <span>Play film</span>
@@ -185,8 +185,8 @@ function paginaProyecto(p) {
   </script>
   <!-- GSAP + ScrollTrigger + Flip + Lenis en UNA sola peticion (menos viajes de red) -->
   <script src="https://cdn.jsdelivr.net/combine/npm/gsap@3.12.5/dist/gsap.min.js,npm/gsap@3.12.5/dist/ScrollTrigger.min.js,npm/gsap@3.12.5/dist/Flip.min.js,npm/lenis@1.1.14/dist/lenis.min.js"></script>
-  <script src="/contenido.js?v=93"></script>
-  <script src="/js/app.js?v=93"></script>
+  <script src="/contenido.js?v=94"></script>
+  <script src="/js/app.js?v=94"></script>
 </body>
 </html>
 `;

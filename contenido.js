@@ -110,6 +110,20 @@ window.CONTENIDO = {
       video: { tipo: "vimeo", id: "1207583391", aspecto: "3840x2076", inicio: 2 },
     },
     {
+      titulo: "LOMA Puerto Escondido",
+      slug: "loma-puerto-escondido",
+      descripcion: "Commercial film produced for LOMA, a beach club in Puerto Escondido where architecture, nature and the sea come together, from the pool and the shore to a kitchen inspired by the Oaxacan coast.",
+      cliente: "LOMA Club de Playa",
+      categoria: "Hospitality",
+      anio: "2026",
+      tamano: "normal",
+      destacado: false,
+      miniatura: "https://i.vimeocdn.com/video/2240583809-654b7544e0903ef1a17b290a766bea9d51482bde20e6dd428a3be904c53c99c5-d_960?region=us",
+      miniaturaPagina: "assets/img/loma-arquitectura.jpg", // opcional: portada distinta solo en su página
+      videoHover: "",
+      video: { tipo: "vimeo", id: "1257201614", aspecto: "3240x2160" },
+    },
+    {
       titulo: "Cupra Formentor",
       slug: "cupra-formentor-2024",
       ordenPortada: 3,
