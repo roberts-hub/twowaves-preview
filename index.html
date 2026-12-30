@@ -42,16 +42,13 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <link rel="canonical" href="https://www.twowaves.mx/">
-  <!-- El video del hero empieza a bajar junto con el HTML (antes que el JS) -->
-  <link rel="preload" as="video" type="video/mp4" href="assets/videos/hero-sd.mp4" media="(max-width: 1499px)">
-  <link rel="preload" as="video" type="video/mp4" href="assets/videos/hero-hd.mp4" media="(min-width: 1500px)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://player.vimeo.com">
   <link rel="preconnect" href="https://i.vimeocdn.com">
   <link rel="preconnect" href="https://f.vimeocdn.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilo.css?v=95">
+  <link rel="stylesheet" href="css/estilo.css?v=96">
 </head>
 <body>
 
@@ -87,7 +84,23 @@
   <main id="contenido">
     <!-- ================= HERO ================= -->
     <section class="hero seccion" data-tema="profundo">
-      <div class="hero_fondo" data-hero-fondo></div>
+      <!-- Video principal: va en el HTML para que empiece a bajar de inmediato, sin
+           esperar a las librerías. Se elige el tamaño según pantalla y conexión;
+           js/app.js lo muestra cuando ya puede correr sin trabarse. -->
+      <div class="hero_fondo" data-hero-fondo>
+        <video class="hero_video" muted loop autoplay playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <script>
+          (function () {
+            var v = document.querySelector(".hero_video"), c = navigator.connection || {};
+            if (c.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) { v.remove(); return; }
+            // Solo "2g" cuenta como lenta: en una visita nueva Chrome estima mal la
+            // velocidad. js/app.js mide la descarga real y baja de tamaño si hace falta.
+            var lenta = /2g/.test(c.effectiveType || "");
+            v.muted = true;
+            v.src = "assets/videos/hero-" + (lenta ? 854 : innerWidth >= 1500 ? 2048 : 1366) + ".mp4";
+          })();
+        </script>
+      </div>
       <div class="hero_contenido">
         <h1 class="titulo-hero hero_titulo" data-hero-titulo></h1>
         <a class="hero_cta" href="/contact">Get in touch</a>
@@ -188,7 +201,7 @@
   <!-- Librerías (las mismas que usa el sitio de referencia) -->
   <!-- GSAP + ScrollTrigger + Flip + Lenis en UNA sola peticion (menos viajes de red) -->
   <script src="https://cdn.jsdelivr.net/combine/npm/gsap@3.12.5/dist/gsap.min.js,npm/gsap@3.12.5/dist/ScrollTrigger.min.js,npm/gsap@3.12.5/dist/Flip.min.js,npm/lenis@1.1.14/dist/lenis.min.js"></script>
-  <script src="contenido.js?v=95"></script>
-  <script src="js/app.js?v=95"></script>
+  <script src="contenido.js?v=96"></script>
+  <script src="js/app.js?v=96"></script>
 </body>
 </html>

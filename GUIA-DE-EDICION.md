@@ -50,6 +50,7 @@ En `contenido.js`, dentro de `proyectos: [ ... ]`, copia un bloque completo
   descripcion: "Texto corto que aparece bajo el video en el reproductor.",
   cliente: "Nombre del cliente",
   categoria: "Comercial",          // Comercial, Documental, Música, etc.
+  filtro: "Travel",                // botón en Work: Travel, Hospitality, Automotive o Brands
   anio: "2026",
   tamano: "grande",                // "grande" = ancho completo, "normal" = media columna
   destacado: true,                 // true = también sale en la portada

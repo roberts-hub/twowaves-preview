@@ -234,7 +234,6 @@
       .map(
         (f) =>
           '<div class="proceso_fase" data-revelar>' +
-          '<span class="proceso_numero acento-serif">' + f.paso + "</span>" +
           '<h3 class="proceso_titulo">' + f.titulo + "</h3>" +
           '<p class="proceso_texto">' + f.texto + "</p></div>"
       )
@@ -300,12 +299,11 @@
   $$("[data-video-hero]").forEach((sec) => {
     const [id, aspecto, inicioStr] = sec.dataset.videoHero.split("|");
     if (reducirMovimiento || !window.matchMedia("(min-width: 700px)").matches || redLenta) {
-      // Sin video (móvil / movimiento reducido / red lenta): la precarga no espera
+      // Sin video (móvil / movimiento reducido / red lenta): imagen fija del
+      // mismo proyecto y la precarga no espera
       estadoHero.listo = true; estadoHero.avisar();
-      if (redLenta) {
-        const pLigero = (C.proyectos || []).find((pp) => pp.video && String(pp.video.id) === String(id));
-        if (pLigero) ponerPoster($(".video-hero_fondo", sec), pLigero.miniatura);
-      }
+      const pLigero = (C.proyectos || []).find((pp) => pp.video && String(pp.video.id) === String(id));
+      if (pLigero) ponerPoster($(".video-hero_fondo", sec), pLigero.miniatura);
       return;
     }
     const inicio = parseFloat(inicioStr) || 1;
@@ -519,6 +517,107 @@
     }
   }
 
+  // Video propio del hero (el <video> ya viene en index.html, bajando).
+  // Regla: solo se muestra cuando puede correr sin trabarse. Si la conexión
+  // no le sigue el paso, cambia solo a una versión más ligera.
+  function iniciarHeroNativo(contenedor) {
+    const vid = contenedor.querySelector("video");
+    const listo = () => { estadoHero.listo = true; estadoHero.avisar(); };
+    const poster = () => ponerPoster(contenedor, C.portada.imagenFondo);
+    if (!vid) { poster(); listo(); return; }
+    const NIVELES = ["2048", "1366", "854"];
+    let nivel = Math.max(0, NIVELES.findIndex((n) => vid.src.includes("hero-" + n)));
+    const nacio = performance.now();
+    let visible = false, enVista = true, desde = nacio, inicioTramo = 0, espera = 0;
+
+    const reproducir = () => { if (enVista && !document.hidden) vid.play().catch(bloqueado); };
+    // El navegador no permite autoplay (ahorro de batería): imagen fija y,
+    // con el primer gesto del visitante, entra el video
+    function bloqueado(e) {
+      if (!e || e.name !== "NotAllowedError") return;
+      poster(); listo();
+    }
+    // Segundos ya descargados por delante del punto actual
+    const adelanto = () => {
+      const b = vid.buffered, t = vid.currentTime;
+      for (let i = 0; i < b.length; i++) if (b.start(i) <= t + 0.2 && b.end(i) > t) return b.end(i) - t;
+      return 0;
+    };
+    const completo = () => vid.duration && vid.currentTime + adelanto() >= vid.duration - 0.3;
+
+    const mostrar = () => {
+      if (visible) return;
+      visible = true;
+      vid.classList.add("visible");
+      listo();
+    };
+    const revisar = () => {
+      if (visible || vid.paused || !vid.currentTime) return;
+      // Con el tiempo se pide menos reserva: la T no debe quedarse esperando
+      const reserva = performance.now() - nacio > 2500 ? 1 : 2.5;
+      if (adelanto() >= reserva || completo()) mostrar();
+    };
+
+    // Baja un nivel sin que se note: congela el último cuadro encima
+    // mientras la versión ligera arranca en el mismo segundo
+    function bajarNivel() {
+      if (nivel >= NIVELES.length - 1 || completo()) return;
+      nivel++;
+      const t = vid.currentTime;
+      let cuadro = null;
+      if (visible && vid.videoWidth) {
+        cuadro = document.createElement("canvas");
+        cuadro.width = vid.videoWidth; cuadro.height = vid.videoHeight;
+        cuadro.className = "hero_cuadro";
+        cuadro.getContext("2d").drawImage(vid, 0, 0);
+        vid.after(cuadro);
+      }
+      desde = performance.now(); inicioTramo = visible ? t : 0;
+      vid.src = "assets/videos/hero-" + NIVELES[nivel] + ".mp4";
+      if (visible) vid.addEventListener("loadedmetadata", () => { vid.currentTime = t; }, { once: true });
+      if (cuadro) vid.addEventListener("playing", () => setTimeout(() => cuadro.remove(), 120), { once: true });
+      reproducir();
+    }
+
+    ["playing", "progress", "timeupdate", "canplaythrough"].forEach((e) => vid.addEventListener(e, revisar));
+    vid.addEventListener("waiting", () => {
+      clearTimeout(espera);
+      if (visible) espera = setTimeout(() => { if (vid.readyState < 3) bajarNivel(); }, 350);
+    });
+    vid.addEventListener("playing", () => clearTimeout(espera));
+    vid.addEventListener("error", () => { poster(); listo(); });
+
+    // Mide la conexión real: si baja más lento de lo que se reproduce, no
+    // espera a que se trabe. NETWORK_LOADING = el navegador sigue bajando.
+    let revisiones = 0;
+    const medidor = setInterval(() => {
+      if (completo() || ++revisiones > 20) return clearInterval(medidor);
+      const seg = (performance.now() - desde) / 1000;
+      if (seg < (visible ? 1.8 : 1.2) || document.hidden || vid.networkState !== 2) return;
+      const bajado = vid.currentTime + adelanto() - inicioTramo;
+      if (bajado / seg < 1.15 && adelanto() < 5) bajarNivel();
+    }, 400);
+
+    // Último recurso: nunca dejar el hero en negro
+    setTimeout(() => {
+      if (visible) return;
+      if (!vid.paused && vid.currentTime > 0) mostrar();
+      else { poster(); listo(); }
+    }, 4500);
+
+    ["pointerdown", "touchstart", "keydown", "wheel", "scroll"].forEach((e) =>
+      window.addEventListener(e, () => { if (vid.paused) reproducir(); }, { passive: true }));
+    document.addEventListener("visibilitychange", reproducir);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => {
+        enVista = en.isIntersecting;
+        if (enVista) reproducir(); else vid.pause();
+      }, { rootMargin: "120px" }).observe(contenedor);
+    }
+    reproducir();
+    revisar();
+  }
+
   // Hero de portada: NUNCA se muestra poster/thumbnail. El fondo queda en
   // negro y el video entra con un fundido suave cuando ya está reproduciendo
   // (también en celular).
@@ -606,49 +705,8 @@
             estadoHero.listo = true;
             estadoHero.avisar();
           }, 5200);
-        } else if ((typeof fondo === "string" && fondo) || (fondo && fondo.tipo === "archivo")) {
-          // Video nativo servido desde el propio dominio: sin el reproductor
-          // de Vimeo de por medio, arranca casi al instante. "hd" solo en
-          // pantallas grandes para no pedir de más en laptops y celulares.
-          const src = typeof fondo === "string"
-            ? fondo
-            : (window.innerWidth >= 1500 && !redLenta && fondo.hd) ? fondo.hd : (fondo.sd || fondo.hd);
-          const vid = document.createElement("video");
-          Object.assign(vid, { src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
-          vid.setAttribute("muted", "");
-          vid.setAttribute("playsinline", "");
-          vid.style.cssText =
-            "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" +
-            "opacity:0;transition:opacity 1s ease;";
-          let vidRevelado = false;
-          const revelarVid = () => {
-            if (vidRevelado) return;
-            vidRevelado = true;
-            vid.style.opacity = "1";
-            setTimeout(() => { vid.style.transition = "none"; }, 1200);
-          };
-          vid.addEventListener("playing", () => {
-            revelarVid();
-            estadoHero.listo = true;
-            estadoHero.avisar();
-          });
-          heroFondo.append(vid);
-          vid.play().catch(() => {});
-          // Respaldo: si en 4s no reproduce (autoplay bloqueado), imagen
-          setTimeout(() => {
-            if (!vidRevelado) ponerPoster(heroFondo, C.portada.imagenFondo);
-            estadoHero.listo = true;
-            estadoHero.avisar();
-          }, 4000);
-          // Fuera de pantalla se pausa; al volver, sigue
-          if ("IntersectionObserver" in window) {
-            new IntersectionObserver((ens) => {
-              ens.forEach((en) => {
-                if (en.isIntersecting) vid.play().catch(() => {});
-                else vid.pause();
-              });
-            }, { rootMargin: "120px" }).observe(heroFondo);
-          }
+        } else if (fondo.tipo === "archivo") {
+          iniciarHeroNativo(heroFondo);
         }
       };
       inyectarVideo(); // sin esperar 'load': carga durante la precarga
@@ -656,8 +714,8 @@
       // el "play" no siempre lo revive: se reconstruye desde cero.
       window.addEventListener("pageshow", (e) => {
         if (e.persisted) {
-          heroFondo.querySelectorAll("iframe, video").forEach((x) => x.remove());
-          inyectarVideo();
+          const vimeo = heroFondo.querySelector("iframe");
+          if (vimeo) { vimeo.remove(); inyectarVideo(); } // el video propio lo revive reanudarPlayers
         }
       });
     }
@@ -735,6 +793,15 @@
     }
   }
 
+  // En Work las tarjetas son muy anchas: las miniaturas de Vimeo se piden
+  // en el tamaño que necesita cada pantalla (en red lenta, la de siempre)
+  function tamanosVimeo(p) {
+    if (redLenta || !/vimeocdn\.com.*-d_\d+/.test(p.miniatura)) return "";
+    return ' sizes="(max-width: 640px) 100vw, 50vw" srcset="' +
+      [640, 960, 1280, 1600, 1920]
+        .map((w) => p.miniatura.replace(/-d_\d+/, "-d_" + w) + " " + w + "w").join(", ") + '"';
+  }
+
   // Grid de proyectos (data-grid="todos" | "destacados")
   function crearTarjeta(p, i, uniforme) {
     // Enlace real (no botón): Google sigue el href a la página del proyecto
@@ -751,7 +818,8 @@
       '<img src="' + p.miniatura + '" alt="' + p.titulo + '" decoding="async" ' +
       (p.tamano === "grande" ? 'fetchpriority="high"' : 'loading="lazy"') +
       (p.posicion ? ' style="object-position:' + p.posicion + '"' : "") +
-      ' onerror="this.onerror=null;this.src=\'assets/img/placeholder.svg\'">' +
+      (uniforme ? tamanosVimeo(p) : "") +
+      ' onerror="this.onerror=null;this.srcset=\'\';this.src=\'assets/img/placeholder.svg\'">' +
       (p.videoHover
         ? '<video muted loop playsinline preload="none" src="' + p.videoHover + '"></video>'
         : "") +
@@ -1033,6 +1101,7 @@
       onUpdate: (self) => {
         if (document.body.style.overflow === "hidden") return;
         self.direction === 1 ? ocultarNav.play() : ocultarNav.reverse();
+        document.documentElement.classList.toggle("nav-oculto", self.direction === 1);
       },
     });
   }
@@ -1128,6 +1197,47 @@
           }),
       });
     }
+  }
+
+  /* --- Filtro de Work: muestra solo los proyectos de una categoría --- */
+  const filtros = $("[data-filtros]");
+  if (filtros) {
+    const gridFiltro = $('[data-grid="todos"]');
+    const nombres = ["All", ...new Set(C.proyectos.map((p) => p.filtro).filter(Boolean))];
+    nombres.forEach((nombre, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = nombre;
+      b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+      b.addEventListener("click", () => {
+        if (b.getAttribute("aria-pressed") === "true") return;
+        $$("button", filtros).forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        const visibles = $$(".tarjeta", gridFiltro).filter((t) => {
+          t.hidden = i !== 0 && C.proyectos[+t.dataset.proyecto].filtro !== nombre;
+          return !t.hidden;
+        });
+        ScrollTrigger.refresh();
+        // Si ya iba bajando, regresa al inicio de la cuadrícula
+        const inicio = gridFiltro.getBoundingClientRect().top + window.scrollY -
+          nav.offsetHeight - filtros.offsetHeight - 12;
+        if (window.scrollY > inicio) {
+          if (window.lenis) window.lenis.scrollTo(inicio, { immediate: true, force: true });
+          else window.scrollTo(0, inicio);
+        }
+        history.replaceState(null, "", i === 0 ? location.pathname : "#" + nombre.toLowerCase());
+        gsap.killTweensOf(visibles);
+        if (reducirMovimiento) {
+          gsap.set(visibles, { autoAlpha: 1, y: 0 });
+        } else {
+          gsap.fromTo(visibles, { autoAlpha: 0, y: 24 },
+            { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power2.out", clearProps: "willChange" });
+        }
+      });
+      filtros.appendChild(b);
+    });
+    // Enlace directo a una categoría: twowaves.mx/work#automotive
+    const inicial = $$("button", filtros).find((b) => "#" + b.textContent.toLowerCase() === location.hash);
+    if (inicial) inicial.click();
   }
 
   /* --- Reseñas (About): reveal limpio, una tarjeta a la vez al bajar --- */

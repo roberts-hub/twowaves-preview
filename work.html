@@ -22,9 +22,9 @@
   <link rel="preconnect" href="https://i.vimeocdn.com">
   <link rel="preconnect" href="https://f.vimeocdn.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilo.css?v=95">
+  <link rel="stylesheet" href="css/estilo.css?v=96">
 </head>
-<body>
+<body class="pagina-work">
 
   <!-- Precarga: pausa breve con el logo al entrar al sitio -->
   <div class="precarga" aria-hidden="true">
@@ -56,10 +56,12 @@
 
   <main id="contenido">
     <!-- ================= GRID COMPLETO DE TRABAJOS ================= -->
-    <section class="trabajos seccion" data-tema="base" style="padding-top: calc(var(--alto-nav) + 3rem);">
+    <section class="trabajos seccion" data-tema="base">
       <div class="trabajos_encabezado">
         <h1 class="titulo-gigante">Our <span class="acento-serif">work</span></h1>
       </div>
+      <!-- Filtro fijo: se arma solo con el campo "filtro" de cada proyecto -->
+      <div class="filtros" data-filtros role="group" aria-label="Filter projects"></div>
       <div class="trabajos_grid" data-grid="todos"></div>
       <div class="trabajos_mas" data-revelar>
         <a class="boton-mas" data-red="vimeo" href="#" target="_blank" rel="noopener">
@@ -136,7 +138,7 @@
 
   <!-- GSAP + ScrollTrigger + Flip + Lenis en UNA sola peticion (menos viajes de red) -->
   <script src="https://cdn.jsdelivr.net/combine/npm/gsap@3.12.5/dist/gsap.min.js,npm/gsap@3.12.5/dist/ScrollTrigger.min.js,npm/gsap@3.12.5/dist/Flip.min.js,npm/lenis@1.1.14/dist/lenis.min.js"></script>
-  <script src="contenido.js?v=95"></script>
-  <script src="js/app.js?v=95"></script>
+  <script src="contenido.js?v=96"></script>
+  <script src="js/app.js?v=96"></script>
 </body>
 </html>

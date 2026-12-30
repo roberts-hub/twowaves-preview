@@ -32,10 +32,9 @@ window.CONTENIDO = {
     tituloAcento: "with intention.",
     tituloLinea2: "",
     subtitulo: "Based in Mexico, available worldwide",
-    // Video servido desde el PROPIO dominio (arranca casi instantáneo).
-    // "sd" para pantallas normales, "hd" para pantallas grandes.
-    // Para volver a Vimeo: { tipo: "vimeo", id: "997119368", aspecto: "3840x1920" }
-    videoFondo: { tipo: "archivo", sd: "assets/videos/hero-sd.mp4", hd: "assets/videos/hero-hd.mp4" },
+    // Video servido desde el PROPIO dominio. El archivo se elige en index.html
+    // (hero-2048 pantallas grandes, hero-1366 normal, hero-854 conexión lenta).
+    videoFondo: { tipo: "archivo" },
     imagenFondo: "https://i.vimeocdn.com/video/1913280099-d00b614e9dd0bf536793b488e210fe622bf6c0adbf4a344a54b6ac15d7cf0ed8-d_1280?region=us",
   },
 
@@ -98,6 +97,7 @@ window.CONTENIDO = {
     {
       titulo: "Visit Jalisco",
       slug: "visit-jalisco",
+      filtro: "Travel",
       ordenPortada: 1,
       descripcion: "Travel campaign produced with Beautiful Destinations, filmed across Jalisco from the coast to the highlands and shot at home.",
       cliente: "Beautiful Destinations",
@@ -112,6 +112,7 @@ window.CONTENIDO = {
     {
       titulo: "LOMA Puerto Escondido",
       slug: "loma-puerto-escondido",
+      filtro: "Hospitality",
       descripcion: "Commercial film produced for LOMA, a beach club in Puerto Escondido where architecture, nature and the sea come together, from the pool and the shore to a kitchen inspired by the Oaxacan coast.",
       cliente: "LOMA Club de Playa",
       categoria: "Hospitality",
@@ -126,6 +127,7 @@ window.CONTENIDO = {
     {
       titulo: "Cupra Formentor",
       slug: "cupra-formentor-2024",
+      filtro: "Automotive",
       ordenPortada: 3,
       logoCliente: "assets/img/logos/cupra.png",
       logoEscala: 1.5,
@@ -143,6 +145,7 @@ window.CONTENIDO = {
     {
       titulo: "Visit Puerto Vallarta",
       slug: "beautiful-destinations-visit-puerto-vallarta",
+      filtro: "Travel",
       logoCliente: "assets/img/logos/beautiful-destinations.png",
       logoEscala: 1.5,
       descripcion: "Destination campaign produced in collaboration with Beautiful Destinations and Visit Puerto Vallarta, capturing the essence of the city through cinematic storytelling.",
@@ -158,6 +161,7 @@ window.CONTENIDO = {
     {
       titulo: "Grand Island",
       slug: "grandislandbymondrian",
+      filtro: "Hospitality",
       ordenPortada: 2,
       logoCliente: "assets/img/logos/mondrian.png",
       logoEscala: 0.72,
@@ -174,6 +178,7 @@ window.CONTENIDO = {
     {
       titulo: "Unlocking 982",
       slug: "unlocking-982",
+      filtro: "Automotive",
       logoCliente: "assets/img/logos/982.png",
       logoEscala: 0.55,
       descripcion: "Global campaign produced for 982, an exclusive members group, filmed across international locations to showcase luxury travel, lifestyle, and curated experiences.",
@@ -189,6 +194,7 @@ window.CONTENIDO = {
     {
       titulo: "Alo Yoga Retreat",
       slug: "alo-yoga-retreat",
+      filtro: "Hospitality",
       ordenPortada: 5,
       descripcion: "Wellness campaign produced for ALO Yoga at One&Only Mandarina, capturing an immersive retreat experience through dynamic and intimate content.",
       cliente: "One&Only Mandarina",
@@ -203,6 +209,7 @@ window.CONTENIDO = {
     {
       titulo: "Jacob & Co",
       slug: "jacob-and-co-nunca-rendirse",
+      filtro: "Brands",
       descripcion: "Campaign produced for Jacob & Co's special edition 'Nunca Rendirse' timepiece, filmed across extreme natural environments to reflect resilience and endurance.",
       cliente: "Jacob & Co",
       categoria: "Commercial",
@@ -216,6 +223,7 @@ window.CONTENIDO = {
     {
       titulo: "Tito Double P x Cashonly",
       slug: "tito-double-p-cashonly",
+      filtro: "Brands",
       descripcion: "Launch campaign produced for the collaboration between CashOnly and artist Tito Double P, introducing a limited edition collection through a high energy visual approach.",
       cliente: "Cashonly",
       categoria: "Music video",
@@ -229,6 +237,7 @@ window.CONTENIDO = {
     {
       titulo: "MB Motos",
       slug: "mbmotosmexico",
+      filtro: "Automotive",
       descripcion: "Commercial produced for MB Motos Mexico, capturing the ride, the machines, and the feeling of the open road.",
       cliente: "MB Motos México",
       categoria: "Commercial",
@@ -242,6 +251,7 @@ window.CONTENIDO = {
     {
       titulo: "Brand Ambassador",
       slug: "atletica-brand-ambassador",
+      filtro: "Brands",
       descripcion: "Launch campaign produced for Atletica's new golf line, featuring brand ambassador Gildinho and filmed in Cabo to introduce a fresh chapter for the brand.",
       cliente: "Atlética",
       logoCliente: "assets/img/logos/atletica.png",
@@ -256,6 +266,7 @@ window.CONTENIDO = {
     {
       titulo: "Let's Go Brazil",
       slug: "lets-go-brazil",
+      filtro: "Travel",
       ordenPortada: 4,
       descripcion: "Travel campaign produced with Beautiful Destinations, filmed coast to coast to capture Brazil in motion.",
       cliente: "Beautiful Destinations",
@@ -270,6 +281,7 @@ window.CONTENIDO = {
     {
       titulo: "Bear Grylls x AION Drone Show",
       slug: "bear-grylls-aion-drone-show",
+      filtro: "Brands",
       descripcion: "Not every production is a shoot. Some are an expedition. Seven days off the grid on Calivigny, a private island in Grenada, closing with a 1,000-drone show, the first of its kind in this part of the world.",
       cliente: "AION",
       categoria: "Drone show",
@@ -283,6 +295,7 @@ window.CONTENIDO = {
     {
       titulo: "Lençóis Maranhenses",
       slug: "beautiful-destinations-lencois",
+      filtro: "Travel",
       descripcion: "Destination campaign produced in collaboration with Beautiful Destinations, filmed in Lencois Maranhenses to showcase iconic landscapes and adventure.",
       cliente: "Beautiful Destinations",
       categoria: "Travel",
@@ -296,6 +309,7 @@ window.CONTENIDO = {
     {
       titulo: "Lamborghini 60th Anniversary",
       slug: "lamborghini-60-year-anniversary",
+      filtro: "Automotive",
       descripcion: "Automotive campaign produced for Lamborghini's 60th anniversary in Mexico, documenting a landmark drive and the presentation of the Lamborghini Sterrato.",
       cliente: "Lamborghini",
       categoria: "Automotive",
@@ -309,6 +323,7 @@ window.CONTENIDO = {
     {
       titulo: "Pequeña África",
       slug: "visit-brazil-pequena-africa",
+      filtro: "Travel",
       logoCliente: "assets/img/logos/beautiful-destinations.png",
       logoEscala: 1.5,
       descripcion: "Destination campaign produced for Visit Brazil, capturing the cultural richness and identity of Pequena Africa through cinematic visual storytelling.",
@@ -332,9 +347,9 @@ window.CONTENIDO = {
       '<b>Two Waves</b> is a <b>production company</b> founded in 2021 in Guadalajara, México. We create commercial content for global brands, built with <span class="resalte">clarity, intention and a distinctive creative standard</span>, from idea to final product.',
     /* Las 3 fases de trabajo que se muestran en About */
     proceso: [
-      { paso: "01", titulo: "Concept & Direction", texto: "We listen, define the idea and set the creative direction with you." },
-      { paso: "02", titulo: "Production", texto: "On set or on location: direction, cinematography and aerials under one roof." },
-      { paso: "03", titulo: "Post & Delivery", texto: "Edit, color and sound design, down to the final master." },
+      { titulo: "Concept & Direction", texto: "We listen, define the idea and set the creative direction with you." },
+      { titulo: "Production", texto: "On set or on location: direction, cinematography and aerials under one roof." },
+      { titulo: "Post & Delivery", texto: "Edit, color and sound design, down to the final master." },
     ],
   },
 

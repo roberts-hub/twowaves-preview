@@ -29,7 +29,7 @@
 
 /* ---------- Reset básico ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: auto; overflow-x: clip; }
+html { scroll-behavior: auto; overflow-x: clip; color-scheme: dark; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -40,11 +40,13 @@ body {
   color: var(--texto);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip; /* clip no crea scroll propio: deja funcionar position: sticky */
 }
 
 img, video { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; background: none; border: none; cursor: pointer; color: inherit; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }
 ::selection { background: var(--texto); color: var(--profundo); }
 
 /* Enlace de accesibilidad: aparece solo al navegar con teclado */
@@ -56,7 +58,7 @@ button { font: inherit; background: none; border: none; cursor: pointer; color: 
   color: var(--profundo);
   padding: 0.6rem 1rem;
   border-radius: 99px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   transform: translateY(-200%);
 }
 .saltar-contenido:focus { transform: none; }
@@ -152,7 +154,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 .parrafo { font-size: clamp(1rem, 1.35vw, 1.25rem); line-height: 1.55; max-width: 42ch; }
 .etiqueta {
   font-family: var(--fuente-mono);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 400;
@@ -215,7 +217,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   pointer-events: none;
 }
 /* CTA del nav: texto con rodillo + subrayado (hereda .boton) */
-.nav_cta { font-size: 0.8rem; }
+.nav_cta { font-size: 0.8125rem; }
 
 /* Menú móvil */
 .nav_hamburguesa { display: none; }
@@ -280,6 +282,9 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   width: 100%; height: 100%;
   object-fit: cover;
 }
+.hero_video { opacity: 0; transition: opacity 1s ease; }
+.hero_video.visible { opacity: 1; }
+.hero_cuadro { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero_fondo::after {
   content: "";
   position: absolute; inset: 0;
@@ -297,7 +302,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 }
 .titulo-hero {
   /* Proporción medida de la referencia: 59px a 1200 de ancho ≈ 4.9vw */
-  font-size: clamp(2.2rem, 5.5vw, 5.1rem);
+  font-size: clamp(1.75rem, max(5.5vw, min(8vw, 2.2rem)), 5.1rem);
   text-transform: uppercase;
   max-width: 20ch; /* 2 líneas: "Visual narratives" / "With intention." */
 }
@@ -484,6 +489,52 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   .tarjeta { grid-column: 1 / -1; }
 }
 
+.tarjeta[hidden] { display: none; }
+
+/* --- Página Work: cuadrícula casi de orilla a orilla --- */
+.pagina-work { --margen: clamp(1rem, 1.1vw, 1.5rem); }
+.pagina-work .trabajos { padding-top: calc(var(--alto-nav) + 0.75rem); }
+.pagina-work .trabajos_encabezado { margin-bottom: 1.1rem; padding-left: 0.25rem; }
+.pagina-work .titulo-gigante { font-size: clamp(2rem, 3.6vw, 3.6rem); }
+.filtros {
+  position: sticky;
+  top: var(--alto-nav);
+  z-index: 20;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem;
+  border: 1px solid var(--linea);
+  border-radius: 99px;
+  background: rgba(14, 14, 13, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  transition: top 0.3s ease;
+}
+.filtros::-webkit-scrollbar { display: none; }
+.nav-oculto .filtros { top: 0.75rem; } /* sube cuando el menú se esconde */
+.filtros button {
+  flex-shrink: 0;
+  padding: 0.55rem 1rem;
+  border-radius: 99px;
+  font-family: var(--fuente-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(231, 226, 214, 0.66);
+  transition: color 0.25s ease, background 0.25s ease;
+}
+.filtros button:hover { color: var(--texto); }
+.filtros button[aria-pressed="true"] { background: var(--texto); color: var(--profundo); }
+.filtros button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+@media (max-width: 640px) {
+  .filtros { margin-right: calc(var(--margen) * -1); }
+  .filtros button { padding: 0.6rem 0.75rem; letter-spacing: 0.03em; }
+}
+
 /* --- Tarjeta de proyecto --- */
 .tarjeta {
   position: relative;
@@ -562,7 +613,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 .tarjeta_titulo {
   /* Mismo tamaño que la etiqueta del cliente (jerarquía por peso) */
   font-family: var(--fuente-mono);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -604,7 +655,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   background: none;
   padding: 0.3rem 0;
   font-family: var(--fuente-mono);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 400;
@@ -761,7 +812,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 }
 .resena_autor {
   font-family: var(--fuente-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--acento);
@@ -816,7 +867,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 }
 .fundadores_ig {
   font-family: var(--fuente-mono);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--acento);
   transition: color 0.3s ease;
 }
@@ -837,7 +888,6 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   gap: 0.6rem;
   align-content: start;
 }
-.proceso_numero { font-family: var(--fuente-mono); font-size: 1.3rem; color: var(--acento); }
 .proceso_titulo {
   font-size: 1.05rem;
   font-weight: 550;
@@ -913,7 +963,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   text-align: left;
 }
 .contacto-flujo-titulo {
-  font-size: clamp(1.7rem, 3.8vw, 2.7rem);
+  font-size: clamp(1.45rem, 3.4vw, 2.3rem); /* dos líneas en todos los anchos */
   text-transform: uppercase;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -935,7 +985,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   to { opacity: 1; transform: translateY(0); }
 }
 .paso-num {
-  font-family: var(--fuente-mono); font-size: 0.68rem;
+  font-family: var(--fuente-mono); font-size: 0.8125rem;
   letter-spacing: 0.3em; color: var(--acento); opacity: 0.65;
 }
 .paso-num .paso-i { color: var(--texto); opacity: 1; }
@@ -963,7 +1013,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 }
 .btn-atras {
   border: none; background: transparent; font-family: var(--fuente-mono);
-  font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase;
+  font-size: 0.8125rem; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--acento); cursor: pointer; padding: 0.3rem 0;
   transition: color 0.3s ease;
 }
@@ -971,7 +1021,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 .btn-atras[hidden] { display: none; }
 .btn-linea {
   margin-left: auto; border: none; background: transparent;
-  font-family: var(--fuente-mono); font-size: 0.72rem; letter-spacing: 0.16em;
+  font-family: var(--fuente-mono); font-size: 0.8125rem; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--texto); cursor: pointer;
   padding: 0.4rem 0; border-bottom: 1px solid var(--linea);
   display: inline-flex; align-items: center; gap: 0.55rem;
@@ -981,10 +1031,10 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
 .btn-linea:hover { border-bottom-color: var(--acento); }
 .btn-linea:hover .flecha { transform: translateX(5px); }
 .btn-linea:disabled { opacity: 0.45; pointer-events: none; }
-.btn-linea.grande { font-size: 0.8rem; }
+.btn-linea.grande { font-size: 0.8125rem; }
 .flujo .nota {
   margin-top: 1.5rem; text-align: center; min-height: 1em;
-  font-family: var(--fuente-mono); font-size: 0.7rem;
+  font-family: var(--fuente-mono); font-size: 0.8125rem;
   letter-spacing: 0.12em; color: var(--acento);
 }
 
@@ -1067,14 +1117,14 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   text-transform: uppercase;
   margin-bottom: 0.5rem;
 }
-.pie_nota { font-size: 0.75rem; opacity: 0.55; margin-top: 0.3rem; }
+.pie_nota { font-size: 0.8125rem; opacity: 0.55; margin-top: 0.3rem; }
 .pie_legal {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--linea);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   opacity: 0.6;
   flex-wrap: wrap;
 }
@@ -1098,7 +1148,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   align-items: center;
   gap: 0.55rem;
   font-family: var(--fuente-mono);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.04em;
   opacity: 0.75;
   transition: opacity 0.3s ease, color 0.3s ease;
@@ -1142,7 +1192,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   translate: 0 -50%;
   background: #ffffff;
   color: #1c1c1c;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   padding: 0.65rem 0.95rem;
   border-radius: 10px;
   white-space: nowrap;
@@ -1289,7 +1339,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-weight: 600;
@@ -1304,7 +1354,7 @@ h1 .acento-serif, h2 .acento-serif { color: var(--acento); }
   left: clamp(1rem, 3vw, 2rem);
   top: clamp(1rem, 3vw, 2rem);
   color: var(--texto);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   opacity: 0.8;
@@ -1344,7 +1394,7 @@ body::after {
 }
 .pagina-proyecto_migas a {
   font-family: var(--fuente-mono);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--acento);
@@ -1401,7 +1451,7 @@ body::after {
 .pagina-proyecto_play:hover svg { transform: scale(1.07); border-color: var(--acento); }
 .pagina-proyecto_play span {
   font-family: var(--fuente-mono);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
