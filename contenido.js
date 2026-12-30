@@ -321,19 +321,6 @@ window.CONTENIDO = {
       videoHover: "",
       video: { tipo: "vimeo", id: "1135148329", aspecto: "3840x2160" },
     },
-    {
-      titulo: "Ricardo Salinas: 70 años",
-      slug: "ricardo-salinas-70-anos",
-      descripcion: "Event campaign produced for the celebration of Ricardo Salinas' 70th anniversary, capturing key moments and storytelling that honor his legacy and vision.",
-      cliente: "Ricardo Salinas",
-      categoria: "Event",
-      anio: "2025",
-      tamano: "normal",
-      destacado: false,
-      miniatura: "https://i.vimeocdn.com/video/2080383136-a4d6bf9354ae227ca2fe5f4fb104303033d6dc26b3bbc28994c7f43076506f53-d_960?region=us",
-      videoHover: "",
-      video: { tipo: "vimeo", id: "1135144526", aspecto: "3840x1620" },
-    },
   ],
 
   /* ---------- NOSOTROS (about.html) ---------- */
